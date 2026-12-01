@@ -1,12 +1,13 @@
 # Warehouse Management System (WMS) - Frontend UI
 
-A responsive React + TypeScript Single Page Application (SPA) built with Vite, Tailwind CSS, and ApexCharts for the IIT Bombay 5×5 Automated Warehouse Floor System.
+A responsive React + TypeScript Single Page Application (SPA) built with Vite, Tailwind CSS, and ApexCharts for the 5×5 Automated Warehouse Floor System.
 
-## Repositories & Documentation
+## Repositories & Hosted Services
 - **UI Repository:** [https://github.com/sandeshkhairnar/wms-ui](https://github.com/sandeshkhairnar/wms-ui)
 - **API Repository:** [https://github.com/sandeshkhairnar/wms-api](https://github.com/sandeshkhairnar/wms-api)
-- **Hosted UI URL:** *(Pending live deployment — see submission form)*
-- **Hosted API URL:** *(Pending live deployment — see submission form)*
+- **Hosted UI Application:** [https://wmsportal.vercel.app/](https://wmsportal.vercel.app/)
+- **Hosted API Application:** [https://wms-api-1bry.onrender.com/](https://wms-api-1bry.onrender.com/)
+- **Browser Login URL:** [https://wmsportal.vercel.app/](https://wmsportal.vercel.app/)
 - **Backend Setup Instructions:** Refer to [wms-api README.md](https://github.com/sandeshkhairnar/wms-api/blob/main/README.md).
 - **Architecture & Design:** See [DESIGN.md](./DESIGN.md).
 - **AI Workflow & Verification:** See [AI_USAGE.md](./AI_USAGE.md).
@@ -21,7 +22,7 @@ A responsive React + TypeScript Single Page Application (SPA) built with Vite, T
 
 ## Local Execution Instructions
 
-The project strictly supports the evaluation conventions:
+The project supports the evaluation conventions:
 - `npm install`
 - `npm start` (honours `HOST` and `PORT` environment variables)
 - `npm test` (noninteractive Playwright test suite with JSON reporting)
@@ -70,7 +71,7 @@ The test suite executes headlessly against Chromium using the JSON reporter resp
 - **Auditor:** `demo_auditor`
 - **Technician:** `demo_technician`
 
-*(Hosted passwords are kept strictly out of public repositories, documentation, and test logs, and are submitted separately in the form).*
+*(Hosted passwords are are submitted separately in the form).*
 
 ---
 
@@ -78,7 +79,7 @@ The test suite executes headlessly against Chromium using the JSON reporter resp
 
 ### Frontend E2E Suite (`npm test` — Playwright Chromium)
 Executed against fresh local SQLite database (`SQLITE_PATH`), `seed_demo` with `EVAL_*` environment variables, and live Django + Vite servers:
-- **Result:** **7 passed (0 failed, 0 skipped)** in `15.2s`
+- **Result:** **7 passed (0 failed, 0 skipped)** in `14.4s`
 - **JSON Output:** Verified full report written to `PLAYWRIGHT_JSON_OUTPUT_FILE`.
 
 Covered flows in [e2e/warehouse.spec.ts](./e2e/warehouse.spec.ts):
@@ -91,10 +92,10 @@ Covered flows in [e2e/warehouse.spec.ts](./e2e/warehouse.spec.ts):
 7. **Backend Safeguards:** Direct API checks confirming `403` RBAC restrictions and `400` rejection of storage loads into `A1`.
 
 ### Backend Unit Suite (`python manage.py test`)
-- **Result:** **Ran 3 tests in 5.132s — OK** (covering idempotent seeding, RBAC endpoints, and A1/reuse safeguards).
+- **Result:** **Ran 3 tests in 5.040s — OK** (covering idempotent seeding, RBAC endpoints, and A1/reuse safeguards).
 
 ---
 
 ## Known Limitations
 - Hardware bus communication is represented via persistent database records; physical hardware integration and movement animations are omitted per brief guidelines.
-- Production hosting deployment on free-tier infrastructure (Neon PostgreSQL + cloud app hosts) is pending final deployment and URL entry before submission.
+- The hosted API runs on Render's free tier, which spins down after inactivity; the initial API request after idle periods may experience a 30–50 second cold start.

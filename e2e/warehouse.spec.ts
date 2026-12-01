@@ -18,7 +18,7 @@ test.describe('Warehouse Management System E2E Suite', () => {
     await page.goto('/');
 
     // Check login page title
-    await expect(page.getByText('IIT Bombay Warehouse Management')).toBeVisible();
+    await expect(page.getByText('Warehouse Management')).toBeVisible();
 
     // Fill credentials
     await page.fill('input[type="text"]', TECH_USER);

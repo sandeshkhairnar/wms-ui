@@ -73,7 +73,7 @@ Key physical & operational characteristics:
 
 ---
 
-## 4. Historical Occupancy Chart Definition
+## 4. Historical Chart Definition
 
 The Auditor Dashboard provides a 7-day occupancy trend chart.
 - **Capacity Base:** Fixed at **24 storage locations** (excluding transient waypoint A1).

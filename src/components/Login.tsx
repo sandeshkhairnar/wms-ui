@@ -63,11 +63,8 @@ export const Login: React.FC = () => {
       <div className="relative z-10 w-full max-w-[360px]">
         <div className="text-center mb-8">
           <h1 className="text-2xl font-semibold tracking-tight text-white">
-            IIT Bombay Warehouse Management
+            Warehouse Management System
           </h1>
-          <p className="text-xs text-slate-400 mt-1.5">
-            5×5 Automated Shuttle Floor Console
-          </p>
         </div>
 
         {error && (
