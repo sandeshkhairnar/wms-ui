@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Warehouse, Cpu, BarChart3, Users, LogOut, Menu, X, Shield, Wrench, Eye } from 'lucide-react';
+import { Warehouse, Cpu, BarChart3, Users, LogOut, Menu, X } from 'lucide-react';
 
 interface NavbarProps {
   currentTab: 'map' | 'shuttle' | 'dashboard' | 'users';
@@ -11,55 +11,31 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onSelectTab }) => {
   const { user, logout, isAdmin, isAuditor, isTechnician } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const getRoleBadge = () => {
-    if (isAdmin) {
-      return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-semibold text-purple-800">
-          <Shield className="h-3 w-3" /> Admin
-        </span>
-      );
-    }
-    if (isAuditor) {
-      return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-semibold text-blue-800">
-          <Eye className="h-3 w-3" /> Auditor (Read-only)
-        </span>
-      );
-    }
-    if (isTechnician) {
-      return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
-          <Wrench className="h-3 w-3" /> Technician
-        </span>
-      );
-    }
-    return null;
-  };
+  const roleLabel = isAdmin ? 'Admin' : isAuditor ? 'Auditor (Read-only)' : isTechnician ? 'Technician' : '';
 
   const navItems = [
-    { id: 'map' as const, label: 'Warehouse Floor', icon: Warehouse, visible: true },
-    { id: 'shuttle' as const, label: 'Shuttle Status', icon: Cpu, visible: true },
-    { id: 'dashboard' as const, label: 'Auditor Dashboard', icon: BarChart3, visible: isAuditor || isAdmin },
-    { id: 'users' as const, label: 'User Administration', icon: Users, visible: isAdmin },
+    { id: 'map' as const, label: 'Floor Map', icon: Warehouse, visible: true },
+    { id: 'dashboard' as const, label: 'Dashboard', icon: BarChart3, visible: isAuditor || isAdmin },
+    { id: 'shuttle' as const, label: 'Shuttle', icon: Cpu, visible: true },
+    { id: 'users' as const, label: 'Users', icon: Users, visible: isAdmin },
   ];
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-600 text-white shadow-sm">
-            <Warehouse className="h-6 w-6" />
+    <header className="sticky top-0 z-40 w-full border-b border-[#232638] bg-[#0d0e14]/95 backdrop-blur-md">
+      <div className="mx-auto flex md:grid md:grid-cols-[1fr_auto_1fr] h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+
+        {/* Brand */}
+        <div className="flex items-center gap-2.5 shrink-0 justify-self-start">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#5b4ee4] text-white">
+            <Warehouse className="h-4 w-4" />
           </div>
-          <div>
-            <span className="text-base font-bold text-slate-900 tracking-tight">IITB WMS</span>
-            <span className="hidden sm:inline-block ml-2 text-xs text-slate-500 font-medium border-l border-slate-300 pl-2">
-              5×5 Automated Floor
-            </span>
-          </div>
+          <span className="text-sm font-bold tracking-tight text-white">
+            WMS
+          </span>
         </div>
 
-        {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-1">
+        {/* Center Nav */}
+        <nav className="hidden md:flex items-center gap-1 rounded-xl bg-[#1e2130] p-1 border border-[#2d3147] justify-self-center">
           {navItems.filter((i) => i.visible).map((item) => {
             const Icon = item.icon;
             const isActive = currentTab === item.id;
@@ -67,52 +43,52 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onSelectTab }) => {
               <button
                 key={item.id}
                 onClick={() => onSelectTab(item.id)}
-                className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                  isActive
-                    ? 'bg-blue-50 text-blue-700 shadow-sm'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`}
+                className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${isActive
+                  ? 'bg-[#5b4ee4] text-white'
+                  : 'text-slate-300 hover:text-white hover:bg-white/5'
+                  }`}
               >
-                <Icon className={`h-4 w-4 ${isActive ? 'text-blue-600' : 'text-slate-400'}`} />
-                {item.label}
+                <Icon className="h-3.5 w-3.5" />
+                <span>{item.label}</span>
               </button>
             );
           })}
         </nav>
 
-        {/* User Info & Logout */}
-        <div className="hidden md:flex items-center gap-3">
-          <div className="flex flex-col items-end text-right">
-            <span className="text-sm font-semibold text-slate-800">{user?.username}</span>
-            {getRoleBadge()}
+        {/* User & Sign Out */}
+        <div className="hidden md:flex items-center gap-3 shrink-0 justify-self-end">
+          <div className="text-right leading-tight">
+            <span className="block text-xs font-medium text-slate-200">{user?.username}</span>
+            <span className="block text-[11px] text-slate-400">{roleLabel}</span>
           </div>
+
           <button
             onClick={logout}
-            title="Log out"
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-600 transition-colors"
+            title="Sign out"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#2d3147] bg-[#1e2130] text-slate-400 hover:border-rose-500/40 hover:text-rose-400 transition-colors cursor-pointer"
           >
-            <LogOut className="h-4 w-4" />
+            <LogOut className="h-3.5 w-3.5" />
           </button>
         </div>
 
-        {/* Mobile menu button */}
+        {/* Mobile menu toggle */}
         <div className="flex md:hidden items-center gap-2">
-          {getRoleBadge()}
+          <span className="text-xs text-slate-400">{roleLabel}</span>
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"
+            className="rounded-lg border border-[#2d3147] bg-[#1e2130] p-2 text-slate-300 hover:text-white"
           >
-            {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile menu dropdown */}
+      {/* Mobile menu */}
       {mobileMenuOpen && (
-        <div className="border-b border-slate-200 bg-white px-4 py-3 md:hidden">
-          <div className="mb-3 border-b border-slate-100 pb-2">
-            <p className="text-xs text-slate-500">Signed in as</p>
-            <p className="text-sm font-bold text-slate-800">{user?.username}</p>
+        <div className="border-b border-[#232638] bg-[#141621] px-4 py-3 md:hidden">
+          <div className="mb-3 border-b border-[#232638] pb-2">
+            <p className="text-xs font-medium text-white">{user?.username}</p>
+            <p className="text-[11px] text-slate-400">{roleLabel}</p>
           </div>
           <div className="flex flex-col gap-1">
             {navItems.filter((i) => i.visible).map((item) => {
@@ -125,21 +101,22 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onSelectTab }) => {
                     onSelectTab(item.id);
                     setMobileMenuOpen(false);
                   }}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium ${
-                    isActive ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-50'
-                  }`}
+                  className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium ${isActive
+                    ? 'bg-[#5b4ee4] text-white'
+                    : 'text-slate-300 hover:bg-white/5'
+                    }`}
                 >
-                  <Icon className="h-5 w-5" />
-                  {item.label}
+                  <Icon className="h-4 w-4" />
+                  <span>{item.label}</span>
                 </button>
               );
             })}
             <button
               onClick={logout}
-              className="mt-2 flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50"
+              className="mt-1 flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-rose-400 hover:bg-rose-500/10"
             >
-              <LogOut className="h-5 w-5" />
-              Sign Out
+              <LogOut className="h-4 w-4" />
+              <span>Sign Out</span>
             </button>
           </div>
         </div>

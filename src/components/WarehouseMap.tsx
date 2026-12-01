@@ -3,26 +3,13 @@ import { api } from '../api';
 import { Location } from '../types';
 import { useAuth } from '../context/AuthContext';
 import { LoadPalletModal } from './LoadPalletModal';
-import {
-  Package,
-  ArrowUpRight,
-  ArrowDownLeft,
-  RefreshCw,
-  AlertCircle,
-  CheckCircle2,
-  Box,
-  Layers,
-  Calendar,
-  Barcode,
-  Info,
-} from 'lucide-react';
+import { Plus, RefreshCw, AlertCircle, CheckCircle2 } from 'lucide-react';
 
 export const WarehouseMap: React.FC = () => {
   const { isAdmin, isTechnician } = useAuth();
   const canOperate = isAdmin || isTechnician;
 
   const [locations, setLocations] = useState<Location[]>([]);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notification, setNotification] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
@@ -36,34 +23,36 @@ export const WarehouseMap: React.FC = () => {
       const data = await api.getLocations();
       setLocations(data);
       setError(null);
-      // Keep selectedLocation synchronized if it's currently open
       setSelectedLocation((prev) => {
         if (!prev) return null;
         return data.find((l) => l.code === prev.code) || null;
       });
     } catch (err: any) {
       if (!isBackground) {
-        setError(err.message || 'Failed to fetch warehouse floor locations.');
+        setError(err.message || 'Failed to load floor locations.');
       }
-    } finally {
-      setLoading(false);
     }
   }, []);
 
-  // Polling every 3 seconds while browser tab is visible (fulfilling multi-session sync under 5s requirement)
   useEffect(() => {
     fetchLocations();
-
     const interval = setInterval(() => {
       if (document.visibilityState === 'visible') {
         fetchLocations(true);
       }
     }, 3000);
-
-    return () => clearInterval(interval);
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        fetchLocations(true);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
   }, [fetchLocations]);
 
-  // Handle Unload operation
   const handleUnload = async (code: string) => {
     if (!canOperate) return;
     setIsUnloading(true);
@@ -89,7 +78,6 @@ export const WarehouseMap: React.FC = () => {
     await fetchLocations(true);
   };
 
-  // Group locations into a 5x5 grid (rows 1-5, cols A-E)
   const cols = ['A', 'B', 'C', 'D', 'E'];
   const rows = [1, 2, 3, 4, 5];
 
@@ -103,30 +91,29 @@ export const WarehouseMap: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-      {/* Header and Controls */}
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      {/* Page Header */}
+      <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">5×5 Warehouse Floor Grid</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Automated shuttle floor. Storage capacity: 24 locations (A1 is the transfer point).
+          <h1 className="text-xl font-semibold text-white">Warehouse Floor</h1>
+          <p className="mt-0.5 text-xs text-slate-400">
+            {occupiedCount} of 24 bays occupied
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex items-center gap-2.5">
           {canOperate && (
             <button
               onClick={() => handleOpenLoad()}
               disabled={freeStorageLocations.length === 0}
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#5b4ee4] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#6a5df2] disabled:opacity-50 transition-colors cursor-pointer"
             >
-              <ArrowDownLeft className="h-4 w-4" />
-              Load Pallet (A1 ➔ Storage)
+              <Plus className="h-3.5 w-3.5" />
+              Load Pallet
             </button>
           )}
           <button
             onClick={() => fetchLocations()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 shadow-sm hover:bg-slate-50"
-            title="Refresh floor state"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#2d3147] bg-[#1e2130] px-3 py-2 text-xs font-medium text-slate-300 hover:text-white transition-colors cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Refresh
@@ -134,26 +121,26 @@ export const WarehouseMap: React.FC = () => {
         </div>
       </div>
 
-      {/* Notifications */}
+      {/* Feedback Alerts */}
       {notification && (
         <div
-          className={`mb-6 flex items-center justify-between gap-3 rounded-xl border p-4 text-sm ${
+          className={`mb-5 flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs ${
             notification.type === 'success'
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-              : 'border-rose-200 bg-rose-50 text-rose-800'
+              ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-200'
+              : 'border-rose-500/35 bg-rose-500/10 text-rose-200'
           }`}
         >
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             {notification.type === 'success' ? (
-              <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
+              <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
             ) : (
-              <AlertCircle className="h-5 w-5 text-rose-600 shrink-0" />
+              <AlertCircle className="h-4 w-4 text-rose-400 shrink-0" />
             )}
             <span>{notification.message}</span>
           </div>
           <button
             onClick={() => setNotification(null)}
-            className="text-xs font-semibold opacity-70 hover:opacity-100"
+            className="text-xs opacity-70 hover:opacity-100 cursor-pointer"
           >
             Dismiss
           </button>
@@ -161,74 +148,54 @@ export const WarehouseMap: React.FC = () => {
       )}
 
       {error && (
-        <div className="mb-6 flex items-center gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
-          <AlertCircle className="h-5 w-5 text-rose-600 shrink-0" />
+        <div className="mb-5 flex items-center gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
+          <AlertCircle className="h-4 w-4 text-rose-400 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
-      {/* Legend & Stats Banner */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm text-xs">
-        <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-          <span className="font-semibold text-slate-500 uppercase tracking-wider">Legend:</span>
-          {/* Transfer Point */}
-          <div className="flex items-center gap-2">
-            <span className="flex h-5 w-5 items-center justify-center rounded border-2 border-indigo-500 bg-indigo-50 font-bold text-indigo-700 text-[10px]">
-              A1
-            </span>
-            <span className="text-slate-700 font-medium">A1 Transfer Point (Transient)</span>
-          </div>
-          {/* Free Storage */}
-          <div className="flex items-center gap-2">
-            <span className="flex h-5 w-5 items-center justify-center rounded border border-emerald-400 bg-emerald-50 font-bold text-emerald-700 text-[10px]">
-              FREE
-            </span>
-            <span className="text-slate-700 font-medium">Free Location ({24 - occupiedCount})</span>
-          </div>
-          {/* Occupied Storage */}
-          <div className="flex items-center gap-2">
-            <span className="flex h-5 w-5 items-center justify-center rounded border border-rose-400 bg-rose-50 font-bold text-rose-700 text-[10px]">
-              OCC
-            </span>
-            <span className="text-slate-700 font-medium">Occupied Location ({occupiedCount})</span>
-          </div>
+      {/* Minimal Legend Strip */}
+      <div className="mb-5 flex flex-wrap items-center gap-6 text-xs text-slate-300">
+        <div className="flex items-center gap-2">
+          <span className="h-2.5 w-2.5 rounded-sm bg-[#5b4ee4]" />
+          <span>Transfer (A1)</span>
         </div>
-
-        <div className="flex items-center gap-2 text-slate-500">
-          <span className="inline-block h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span>Real-time sync active (3s polling)</span>
+        <div className="flex items-center gap-2">
+          <span className="h-2.5 w-2.5 rounded-sm bg-emerald-400" />
+          <span>Free ({24 - occupiedCount})</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="h-2.5 w-2.5 rounded-sm bg-rose-400" />
+          <span>Occupied ({occupiedCount})</span>
         </div>
       </div>
 
-      {/* Main Grid Floor + Detail Panel Layout */}
+      {/* Main Content: 5x5 Grid + Bay Inspector */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* The 5x5 Floor Grid */}
-        <div className="lg:col-span-2 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm overflow-x-auto">
-          <div className="min-w-[480px]">
-            {/* Column Headers (A, B, C, D, E) */}
-            <div className="grid grid-cols-6 gap-2 text-center text-xs font-bold text-slate-500 pb-2">
-              <div className="flex items-center justify-center text-slate-400">Row \ Col</div>
+        {/* 5x5 Floor Grid */}
+        <div className="lg:col-span-2 rounded-2xl border border-[#26293b] bg-[#141621] p-4 sm:p-5 overflow-x-auto">
+          <div className="min-w-[460px]">
+            {/* Simple Column Coordinates */}
+            <div className="grid grid-cols-[28px_repeat(5,1fr)] gap-2 text-center text-[11px] font-medium text-slate-500 pb-2">
+              <div />
               {cols.map((col) => (
-                <div key={col} className="rounded-lg bg-slate-100 py-1.5 uppercase tracking-wider text-slate-700">
-                  Column {col}
-                </div>
+                <div key={col}>{col}</div>
               ))}
             </div>
 
-            {/* Grid Rows (1 to 5) */}
+            {/* Rows 1-5 */}
             <div className="space-y-2">
               {rows.map((row) => (
-                <div key={row} className="grid grid-cols-6 gap-2">
-                  {/* Row Header Label */}
-                  <div className="flex items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-700">
-                    Row {row}
+                <div key={row} className="grid grid-cols-[28px_repeat(5,1fr)] gap-2 items-center">
+                  {/* Simple Row Number */}
+                  <div className="text-center text-[11px] font-medium text-slate-500">
+                    {row}
                   </div>
 
-                  {/* 5 Location Cells */}
                   {cols.map((col) => {
                     const loc = getLocationAt(col, row);
                     if (!loc) {
-                      return <div key={`${col}${row}`} className="h-24 rounded-xl border border-dashed border-slate-200" />;
+                      return <div key={`${col}${row}`} className="h-[88px] rounded-xl border border-dashed border-[#2d3147]" />;
                     }
 
                     const isA1 = loc.is_transfer_point;
@@ -238,16 +205,16 @@ export const WarehouseMap: React.FC = () => {
                     let cardClass = '';
                     if (isA1) {
                       cardClass = isSelected
-                        ? 'border-indigo-600 bg-indigo-50 ring-2 ring-indigo-500/20'
-                        : 'border-indigo-300 bg-indigo-50/50 hover:border-indigo-400';
+                        ? 'border-[#7c70ff] bg-[#5b4ee4]/25'
+                        : 'border-[#5b4ee4]/50 bg-[#5b4ee4]/10 hover:border-[#6c5ff5]';
                     } else if (isOccupied) {
                       cardClass = isSelected
-                        ? 'border-rose-600 bg-rose-50 ring-2 ring-rose-500/20'
-                        : 'border-rose-200 bg-rose-50/40 hover:border-rose-300';
+                        ? 'border-rose-400 bg-rose-950/35'
+                        : 'border-rose-500/35 bg-[#1e2130] hover:border-rose-400/70';
                     } else {
                       cardClass = isSelected
-                        ? 'border-emerald-600 bg-emerald-50 ring-2 ring-emerald-500/20'
-                        : 'border-emerald-200 bg-emerald-50/30 hover:border-emerald-300';
+                        ? 'border-emerald-400 bg-emerald-950/30'
+                        : 'border-emerald-500/30 bg-[#1e2130] hover:border-emerald-400/65';
                     }
 
                     return (
@@ -255,58 +222,40 @@ export const WarehouseMap: React.FC = () => {
                         key={loc.code}
                         type="button"
                         onClick={() => setSelectedLocation(loc)}
-                        className={`group relative flex h-24 flex-col justify-between rounded-xl border p-2.5 text-left transition-all ${cardClass}`}
+                        className={`flex h-[88px] flex-col justify-between rounded-xl border p-2.5 text-left transition-colors cursor-pointer ${cardClass}`}
                       >
-                        {/* Top row: Code + status badge */}
+                        {/* Top: Code + Accessible Text Indicator */}
                         <div className="flex items-center justify-between w-full">
                           <span
-                            className={`text-xs font-extrabold ${
-                              isA1 ? 'text-indigo-900' : isOccupied ? 'text-rose-900' : 'text-emerald-900'
+                            className={`text-xs font-semibold ${
+                              isA1 ? 'text-[#b8b0ff]' : isOccupied ? 'text-rose-300' : 'text-emerald-300'
                             }`}
                           >
                             {loc.code}
                           </span>
-
-                          {isA1 ? (
-                            <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[9px] font-bold text-indigo-800 tracking-wider">
-                              TRANSFER
-                            </span>
-                          ) : isOccupied ? (
-                            <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[9px] font-bold text-rose-800 tracking-wider">
-                              OCCUPIED
-                            </span>
-                          ) : (
-                            <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[9px] font-bold text-emerald-800 tracking-wider">
-                              FREE
-                            </span>
-                          )}
+                          <span
+                            className={`text-[10px] font-medium ${
+                              isA1 ? 'text-[#9e94ff]' : isOccupied ? 'text-rose-400' : 'text-emerald-400'
+                            }`}
+                          >
+                            {isA1 ? 'Transfer' : isOccupied ? 'Occupied' : 'Free'}
+                          </span>
                         </div>
 
-                        {/* Center / Body: Pallet preview or empty indicator */}
-                        <div className="my-auto truncate w-full">
+                        {/* Body */}
+                        <div className="w-full truncate">
                           {isA1 ? (
-                            <p className="text-[10px] text-indigo-700 font-medium leading-tight">
-                              Shuttle Dock
-                            </p>
+                            <p className="text-[11px] text-slate-300">Entry / Exit</p>
                           ) : isOccupied && loc.pallet ? (
                             <div>
-                              <p className="text-[11px] font-bold text-slate-800 truncate" title={loc.pallet.item_name}>
+                              <p className="text-xs font-medium text-white truncate" title={loc.pallet.item_name}>
                                 {loc.pallet.item_name}
                               </p>
-                              <p className="text-[10px] font-mono text-slate-500 truncate">
-                                {loc.pallet.pallet_number} (×{loc.pallet.quantity})
+                              <p className="text-[10px] font-mono text-slate-400 truncate mt-0.5">
+                                {loc.pallet.pallet_number} · {loc.pallet.quantity}
                               </p>
                             </div>
-                          ) : (
-                            <p className="text-[10px] text-emerald-600 font-medium">
-                              Empty Slot
-                            </p>
-                          )}
-                        </div>
-
-                        {/* Bottom: helper text */}
-                        <div className="text-[9px] text-slate-400 group-hover:text-slate-600 transition-colors">
-                          Click to inspect
+                          ) : null}
                         </div>
                       </button>
                     );
@@ -317,176 +266,113 @@ export const WarehouseMap: React.FC = () => {
           </div>
         </div>
 
-        {/* Selected Location Details & Action Drawer */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm flex flex-col justify-between">
+        {/* Bay Inspector Panel */}
+        <div className="rounded-2xl border border-[#26293b] bg-[#141621] p-5 flex flex-col justify-between">
           {selectedLocation ? (
             <div>
-              <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                <div className="flex items-center gap-2.5">
-                  <div
-                    className={`flex h-10 w-10 items-center justify-center rounded-xl font-bold text-sm ${
-                      selectedLocation.is_transfer_point
-                        ? 'bg-indigo-100 text-indigo-700'
-                        : selectedLocation.is_occupied
-                        ? 'bg-rose-100 text-rose-700'
-                        : 'bg-emerald-100 text-emerald-700'
-                    }`}
-                  >
-                    {selectedLocation.code}
-                  </div>
-                  <div>
-                    <h2 className="text-base font-bold text-slate-900">
-                      Location {selectedLocation.code}
-                    </h2>
-                    <p className="text-xs text-slate-500">
-                      Row {selectedLocation.row}, Column {selectedLocation.col}
-                    </p>
-                  </div>
+              <div className="flex items-center justify-between border-b border-[#232638] pb-3.5">
+                <div>
+                  <h2 className="text-base font-semibold text-white">
+                    Bay {selectedLocation.code}
+                  </h2>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    {selectedLocation.is_transfer_point
+                      ? 'Transfer Point'
+                      : selectedLocation.is_occupied
+                      ? 'Occupied'
+                      : 'Free'}
+                  </p>
                 </div>
-
-                {selectedLocation.is_transfer_point ? (
-                  <span className="rounded-full bg-indigo-100 px-2.5 py-1 text-xs font-semibold text-indigo-800">
-                    Transfer Point
-                  </span>
-                ) : selectedLocation.is_occupied ? (
-                  <span className="rounded-full bg-rose-100 px-2.5 py-1 text-xs font-semibold text-rose-800">
-                    Occupied
-                  </span>
-                ) : (
-                  <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">
-                    Available
-                  </span>
-                )}
+                <span
+                  className={`h-2.5 w-2.5 rounded-sm ${
+                    selectedLocation.is_transfer_point
+                      ? 'bg-[#5b4ee4]'
+                      : selectedLocation.is_occupied
+                      ? 'bg-rose-400'
+                      : 'bg-emerald-400'
+                  }`}
+                />
               </div>
 
-              {/* Transfer Point A1 Description */}
               {selectedLocation.is_transfer_point ? (
-                <div className="mt-6 rounded-xl bg-indigo-50/70 p-4 border border-indigo-100 text-xs text-indigo-900 leading-relaxed">
-                  <div className="flex items-start gap-2">
-                    <Info className="h-4 w-4 shrink-0 text-indigo-600 mt-0.5" />
-                    <div>
-                      <strong className="block font-semibold">Transient Transfer Point A1</strong>
-                      Pallets enter and leave the warehouse floor at this location. Unloading returns pallets to A1
-                      and removes them from active inventory without requiring a separate tray-clear operation.
-                    </div>
-                  </div>
+                <div className="mt-5 rounded-xl border border-[#2d3147] bg-[#1e2130] p-4 text-xs text-slate-300 leading-relaxed">
+                  Pallets enter and leave the warehouse through bay A1. Unloading returns a pallet here and removes it from stock.
                 </div>
               ) : selectedLocation.is_occupied && selectedLocation.pallet ? (
-                /* Occupied Location Pallet Details */
-                <div className="mt-6 space-y-4">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                    Stored Pallet Details
-                  </h3>
-
-                  <div className="rounded-xl bg-slate-50 p-4 border border-slate-100 space-y-3">
-                    <div className="flex items-start justify-between">
-                      <span className="text-xs text-slate-500 flex items-center gap-1.5">
-                        <Box className="h-3.5 w-3.5 text-slate-400" /> Item / Product:
-                      </span>
-                      <span className="text-xs font-bold text-slate-900 text-right">
+                <div className="mt-5 space-y-5">
+                  <div className="rounded-xl bg-[#1e2130] p-4 border border-[#2d3147] space-y-2.5 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-slate-400">Item</span>
+                      <span className="font-medium text-white text-right">
                         {selectedLocation.pallet.item_name}
                       </span>
                     </div>
-
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs text-slate-500 flex items-center gap-1.5">
-                        <Layers className="h-3.5 w-3.5 text-slate-400" /> Pallet Number:
-                      </span>
-                      <span className="font-mono text-xs font-semibold text-slate-800">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-slate-400">Pallet</span>
+                      <span className="font-mono text-slate-200">
                         {selectedLocation.pallet.pallet_number}
                       </span>
                     </div>
-
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs text-slate-500 flex items-center gap-1.5">
-                        <Barcode className="h-3.5 w-3.5 text-slate-400" /> Barcode:
-                      </span>
-                      <span className="font-mono text-xs text-slate-700">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-slate-400">Barcode</span>
+                      <span className="font-mono text-slate-300">
                         {selectedLocation.pallet.barcode}
                       </span>
                     </div>
-
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs text-slate-500">Quantity in Pallet:</span>
-                      <span className="text-xs font-bold text-slate-900">
-                        {selectedLocation.pallet.quantity} units
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-slate-400">Quantity</span>
+                      <span className="font-medium text-white">
+                        {selectedLocation.pallet.quantity}
                       </span>
                     </div>
-
-                    <div className="flex items-center justify-between pt-2 border-t border-slate-200/60">
-                      <span className="text-[11px] text-slate-400 flex items-center gap-1">
-                        <Calendar className="h-3 w-3" /> Stored Date:
-                      </span>
-                      <span className="text-[11px] text-slate-500">
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#2d3147]">
+                      <span className="text-slate-400">Loaded</span>
+                      <span className="text-slate-300">
                         {new Date(selectedLocation.pallet.created_at).toLocaleString()}
                       </span>
                     </div>
                   </div>
 
-                  {/* Actions for Technician/Admin */}
                   {canOperate ? (
-                    <div className="pt-2">
-                      <button
-                        type="button"
-                        onClick={() => handleUnload(selectedLocation.code)}
-                        disabled={isUnloading}
-                        className="flex w-full items-center justify-center gap-2 rounded-lg bg-rose-600 py-2.5 px-4 text-xs font-semibold text-white shadow-sm hover:bg-rose-700 disabled:opacity-50 transition-colors"
-                      >
-                        <ArrowUpRight className="h-4 w-4" />
-                        {isUnloading ? 'Returning to A1...' : `Unload Pallet from ${selectedLocation.code}`}
-                      </button>
-                      <p className="mt-1.5 text-center text-[10px] text-slate-400">
-                        Shuttle will transfer pallet to A1 and remove it from warehouse stock.
-                      </p>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleUnload(selectedLocation.code)}
+                      disabled={isUnloading}
+                      className="w-full rounded-lg bg-rose-600 py-2.5 px-4 text-xs font-medium text-white hover:bg-rose-500 disabled:opacity-50 transition-colors cursor-pointer"
+                    >
+                      {isUnloading ? 'Unloading...' : 'Unload Pallet'}
+                    </button>
                   ) : (
-                    <p className="text-xs text-slate-400 italic text-center">
-                      Auditor account has read-only access.
-                    </p>
+                    <p className="text-xs text-slate-500">Read-only access</p>
                   )}
                 </div>
               ) : (
-                /* Free Storage Location */
-                <div className="mt-6 space-y-4">
-                  <div className="rounded-xl bg-emerald-50/50 p-4 border border-emerald-100 text-xs text-emerald-800">
-                    <p className="font-semibold">Storage Location is Free</p>
-                    <p className="mt-1 text-slate-600">
-                      Ready to receive a pallet from A1 via autonomous shuttle transfer.
-                    </p>
-                  </div>
+                <div className="mt-5 space-y-4">
+                  <p className="text-xs text-slate-400">
+                    This bay is empty and available for storage.
+                  </p>
 
                   {canOperate && (
                     <button
                       type="button"
                       onClick={() => handleOpenLoad(selectedLocation.code)}
-                      className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 py-2.5 px-4 text-xs font-semibold text-white shadow-sm hover:bg-blue-700 transition-colors"
+                      className="w-full rounded-lg bg-[#5b4ee4] py-2.5 px-4 text-xs font-medium text-white hover:bg-[#6a5df2] transition-colors cursor-pointer"
                     >
-                      <ArrowDownLeft className="h-4 w-4" />
-                      Load Pallet into {selectedLocation.code}
+                      Load Pallet to {selectedLocation.code}
                     </button>
                   )}
                 </div>
               )}
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center py-12 text-center text-slate-400">
-              <Package className="h-10 w-10 text-slate-300 mb-2" />
-              <p className="text-sm font-medium text-slate-600">No Location Selected</p>
-              <p className="text-xs text-slate-400 max-w-[200px] mt-1">
-                Select any location on the 5×5 floor grid to view details and execute shuttle transfers.
-              </p>
+            <div className="my-auto py-12 text-center">
+              <p className="text-xs text-slate-400">Select a bay to inspect details</p>
             </div>
           )}
-
-          {/* Bottom Footnote */}
-          <div className="mt-6 border-t border-slate-100 pt-3 text-[11px] text-slate-400 flex items-center justify-between">
-            <span>Floor Grid: 5×5 (25 locations)</span>
-            <span>A1 = Transfer Point</span>
-          </div>
         </div>
       </div>
 
-      {/* Load Pallet Modal Dialog */}
+      {/* Load Pallet Dialog */}
       <LoadPalletModal
         isOpen={isLoadModalOpen}
         onClose={() => setIsLoadModalOpen(false)}

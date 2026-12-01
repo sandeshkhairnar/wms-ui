@@ -14,10 +14,10 @@ const MainLayout: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+      <div className="flex min-h-screen items-center justify-center bg-[#0d0e14]">
         <div className="flex flex-col items-center gap-3">
-          <RefreshCw className="h-8 w-8 animate-spin text-blue-600" />
-          <p className="text-sm font-semibold text-slate-600">Loading Floor Control System...</p>
+          <RefreshCw className="h-6 w-6 animate-spin text-[#5b4ee4]" />
+          <p className="text-xs font-medium text-slate-400">Loading console...</p>
         </div>
       </div>
     );
@@ -28,7 +28,7 @@ const MainLayout: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+    <div className="min-h-screen flex flex-col bg-[#0d0e14] text-slate-100">
       <Navbar currentTab={currentTab} onSelectTab={setCurrentTab} />
 
       <main className="flex-1 pb-12">
@@ -38,9 +38,6 @@ const MainLayout: React.FC = () => {
         {currentTab === 'users' && isAdmin && <UserAdmin />}
       </main>
 
-      <footer className="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-400">
-        IIT Bombay Full-Stack Assessment • 5×5 Automated Shuttle Floor Console
-      </footer>
     </div>
   );
 };

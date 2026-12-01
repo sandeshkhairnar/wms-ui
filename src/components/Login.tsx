@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Warehouse, LogIn, AlertCircle, Shield, Eye, Wrench } from 'lucide-react';
+import { AlertCircle, Eye, EyeOff, Package } from 'lucide-react';
 
 export const Login: React.FC = () => {
   const { login } = useAuth();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -26,114 +27,105 @@ export const Login: React.FC = () => {
     }
   };
 
-  const fillCredentials = (user: string, pass: string) => {
-    setUsername(user);
-    setPassword(pass);
-    setError(null);
-  };
-
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-slate-50 py-12 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600 shadow-md">
-          <Warehouse className="h-8 w-8 text-white" />
+    <div className="relative min-h-screen bg-[#0d0e14] flex flex-col items-center justify-center px-4 py-12 antialiased text-slate-100 font-sans overflow-hidden">
+
+      {/* Top Subtle Fading Grid Background */}
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-[440px] flex justify-center overflow-hidden"
+        style={{
+          maskImage: 'radial-gradient(ellipse 68% 75% at 50% 25%, #000 30%, transparent 100%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 68% 75% at 50% 25%, #000 30%, transparent 100%)',
+        }}
+      >
+        <div
+          className="relative w-full max-w-3xl h-full"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px)',
+            backgroundSize: '48px 48px',
+          }}
+        >
+          <div className="absolute left-[144px] top-[96px] h-[48px] w-[48px] bg-[#5b4ee4]/20 border border-[#5b4ee4]/30 rounded-lg flex items-center justify-center">
+            <Package className="h-4 w-4 text-[#8c82ff]" />
+          </div>
+          <div className="absolute left-[240px] top-[144px] h-[48px] w-[48px] bg-amber-500/15 border border-amber-500/25 rounded-lg" />
+          <div className="absolute right-[192px] top-[48px] h-[48px] w-[48px] bg-[#5b4ee4]/30 border border-[#6c5ff5]/40 rounded-lg flex items-center justify-center">
+            <span className="h-3.5 w-3.5 rounded-full border-2 border-white/80" />
+          </div>
+          <div className="absolute right-[144px] top-[144px] h-[48px] w-[48px] bg-emerald-500/15 border border-emerald-500/25 rounded-lg" />
+          <div className="absolute left-[336px] top-[48px] h-[48px] w-[48px] bg-[#5b4ee4]/10 rounded-lg" />
+          <div className="absolute right-[288px] top-[144px] h-[48px] w-[48px] bg-[#5b4ee4]/10 rounded-lg" />
         </div>
-        <h2 className="mt-4 text-center text-2xl font-bold tracking-tight text-slate-900">
-          IIT Bombay Warehouse Management
-        </h2>
-        <p className="mt-1 text-center text-sm text-slate-500">
-          5×5 Automated Shuttle Floor System
-        </p>
       </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4 sm:px-0">
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-          {error && (
-            <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
-              <AlertCircle className="h-5 w-5 shrink-0 text-rose-600 mt-0.5" />
-              <span>{error}</span>
-            </div>
-          )}
+      {/* Centered Minimalist Form */}
+      <div className="relative z-10 w-full max-w-[360px]">
+        <div className="text-center mb-8">
+          <h1 className="text-2xl font-semibold tracking-tight text-white">
+            IIT Bombay Warehouse Management
+          </h1>
+          <p className="text-xs text-slate-400 mt-1.5">
+            5×5 Automated Shuttle Floor Console
+          </p>
+        </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div>
-              <label className="block text-sm font-semibold text-slate-700">Username</label>
-              <input
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="Enter your username"
-                className="mt-1.5 block w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-                autoComplete="username"
-                required
-              />
-            </div>
+        {error && (
+          <div className="mb-5 flex items-start gap-2 rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-200">
+            <AlertCircle className="h-4 w-4 shrink-0 text-rose-400 mt-0.5" />
+            <span>{error}</span>
+          </div>
+        )}
 
-            <div>
-              <label className="block text-sm font-semibold text-slate-700">Password</label>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              Username
+            </label>
+            <input
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              placeholder="Enter username"
+              className="w-full rounded-lg border border-[#2a2e42] bg-[#141621] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#5b4ee4] focus:outline-none transition-colors"
+              autoComplete="username"
+              required
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              Password
+            </label>
+            <div className="relative">
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter password"
-                className="mt-1.5 block w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                placeholder="••••••••••••"
+                className="w-full rounded-lg border border-[#2a2e42] bg-[#141621] px-3.5 py-2.5 pr-10 text-sm text-white placeholder:text-slate-500 focus:border-[#5b4ee4] focus:outline-none transition-colors"
                 autoComplete="current-password"
                 required
               />
-            </div>
-
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 py-2.5 px-4 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 transition-colors"
-            >
-              {isSubmitting ? (
-                <span>Signing in...</span>
-              ) : (
-                <>
-                  <LogIn className="h-4 w-4" />
-                  Sign in to Floor Console
-                </>
-              )}
-            </button>
-          </form>
-
-          {/* Quick Demo Login Preset Buttons for Evaluation */}
-          <div className="mt-8 border-t border-slate-100 pt-6">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 text-center mb-3">
-              Evaluation Demo Quick Fill
-            </p>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               <button
                 type="button"
-                onClick={() => fillCredentials('demo_admin', 'AdminEval@Pass2026!')}
-                className="flex items-center justify-center gap-1.5 rounded-lg border border-purple-200 bg-purple-50/60 px-2.5 py-2 text-xs font-medium text-purple-700 hover:bg-purple-100 transition-colors"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-500 hover:text-slate-300 transition-colors cursor-pointer"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
-                <Shield className="h-3.5 w-3.5" />
-                Admin
-              </button>
-              <button
-                type="button"
-                onClick={() => fillCredentials('demo_auditor', 'AuditorEval@Pass2026!')}
-                className="flex items-center justify-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50/60 px-2.5 py-2 text-xs font-medium text-blue-700 hover:bg-blue-100 transition-colors"
-              >
-                <Eye className="h-3.5 w-3.5" />
-                Auditor
-              </button>
-              <button
-                type="button"
-                onClick={() => fillCredentials('demo_technician', 'TechEval@Pass2026!')}
-                className="flex items-center justify-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50/60 px-2.5 py-2 text-xs font-medium text-amber-700 hover:bg-amber-100 transition-colors"
-              >
-                <Wrench className="h-3.5 w-3.5" />
-                Technician
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
-            <p className="mt-2 text-center text-xs text-slate-400">
-              Honours evaluation environment variables during automated tests.
-            </p>
           </div>
-        </div>
+
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full rounded-lg bg-[#5b4ee4] py-2.5 px-4 text-sm font-medium text-white hover:bg-[#6a5df2] focus:outline-none focus:ring-2 focus:ring-[#5b4ee4] focus:ring-offset-2 focus:ring-offset-[#0d0e14] disabled:opacity-50 transition-colors cursor-pointer"
+          >
+            {isSubmitting ? 'Signing in...' : 'Login'}
+          </button>
+        </form>
       </div>
     </div>
   );
